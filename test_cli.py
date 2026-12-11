@@ -29,7 +29,7 @@ class CliTests(unittest.TestCase):
     def test_help_lists_commands(self):
         result = cli("--help")
         self.assertEqual(result.returncode, 0, result.stderr)
-        for command in ("json-format", "csv-to-json", "sha256", "text-stats", "line-endings"):
+        for command in ("json-format", "csv-to-json", "sha256", "text-stats", "line-endings", "json-get", "jsonl-to-json"):
             with self.subTest(command=command):
                 self.assertIn(command, result.stdout)
 
@@ -55,6 +55,21 @@ class CliTests(unittest.TestCase):
                 "Count lines, whitespace-separated words, and Unicode characters.",
                 "UTF-8 text file or - to read from standard input",
             ),
+            (
+                "line-endings",
+                "Count LF, CRLF, and CR line endings in a file.",
+                "path to the file to read as bytes",
+            ),
+            (
+                "json-get",
+                "Extract a nested value from a JSON document using a JSON Pointer.",
+                "UTF-8 JSON file or - to read from standard input",
+            ),
+            (
+                "jsonl-to-json",
+                "Convert a file in JSON Lines format to a JSON array.",
+                "UTF-8 JSON Lines file or - to read from standard input",
+            )
         )
         for command, description, file_help in cases:
             with self.subTest(command=command):
