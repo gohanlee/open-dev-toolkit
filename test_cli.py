@@ -13,15 +13,21 @@ import unittest
 ROOT = Path(__file__).resolve().parent
 
 
-def cli(*args, input_text=None):
+def cli(*args, input_text=None, input_bytes=None):
+    if input_text is not None and input_bytes is not None:
+        raise ValueError("pass either input_text or input_bytes, not both")
+    options = {
+        "input": input_text if input_bytes is None else input_bytes,
+        "capture_output": True,
+        "env": {**os.environ, "PYTHONIOENCODING": "utf-8"},
+        "check": False,
+    }
+    if input_bytes is None:
+        options["encoding"] = "utf-8"
     return subprocess.run(
         [sys.executable, "-m", "open_dev_toolkit", *map(str, args)],
         cwd=ROOT,
-        input=input_text,
-        capture_output=True,
-        encoding="utf-8",
-        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
-        check=False,
+        **options,
     )
 
 
@@ -54,6 +60,11 @@ class CliTests(unittest.TestCase):
                 "text-stats",
                 "Count lines, whitespace-separated words, and Unicode characters.",
                 "UTF-8 text file or - to read from standard input",
+            ),
+            (
+                "line-endings",
+                "Count LF, CRLF, and CR line endings in a file or standard input.",
+                "path to the file to read as bytes or - to read from standard input",
             ),
         )
         for command, description, file_help in cases:
@@ -344,10 +355,14 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "mixed.txt"
             path.write_bytes(source)
-            result = cli("line-endings", path)
+            file_result = cli("line-endings", path)
             self.assertEqual(path.read_bytes(), source)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "LF: 1\nCRLF: 2\nCR: 1\n")
+        stdin_result = cli("line-endings", "-", input_bytes=source)
+
+        self.assertEqual(file_result.returncode, 0, file_result.stderr)
+        self.assertEqual(stdin_result.returncode, 0, stdin_result.stderr)
+        self.assertEqual(file_result.stdout, "LF: 1\nCRLF: 2\nCR: 1\n")
+        self.assertEqual(stdin_result.stdout.decode().splitlines(), file_result.stdout.splitlines())
 
     def test_line_endings_counts_zero_for_unterminated_text(self):
         with tempfile.TemporaryDirectory() as directory:

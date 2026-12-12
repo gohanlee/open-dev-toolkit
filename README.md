@@ -50,7 +50,7 @@ py -3 -m unittest -v
 | `csv-to-json` | Convert a CSV header and rows into an array of JSON objects | `python -m open_dev_toolkit csv-to-json records.csv` |
 | `sha256` | Print the hexadecimal SHA-256 digest of a file | `python -m open_dev_toolkit sha256 release.zip` |
 | `text-stats` | Count logical lines, whitespace-separated words, and Unicode characters | `python -m open_dev_toolkit text-stats notes.txt` |
-| `line-endings` | Count LF, CRLF, and CR line endings in a file | `python -m open_dev_toolkit line-endings notes.txt` |
+| `line-endings` | Count LF, CRLF, and CR line endings in a file or standard input | `python -m open_dev_toolkit line-endings notes.txt` |
 | `json-get` | JSON Pointer lookup from a file | `python -m open_dev_toolkit json-get config.json "/users/0/name"` |
 
 `json-format`, `csv-to-json`, and `text-stats` read UTF-8 text. Pass `-` as the filename to read from standard input. A UTF-8 byte-order mark at the start of a CSV file or of CSV piped through standard input is accepted and dropped. Text counts include whitespace and normalize CRLF and CR line endings when reading files.
@@ -123,6 +123,7 @@ Create a sample file with mixed line endings and inspect it.
 ```sh
 printf 'a\r\nb\nc\rd\r\n' > mixed.txt
 python -m open_dev_toolkit line-endings mixed.txt
+printf 'a\r\nb\nc\rd\r\n' | python -m open_dev_toolkit line-endings -
 ```
 
 ```text
@@ -131,8 +132,9 @@ CRLF: 2
 CR: 1
 ```
 
-The command reads the file as bytes and leaves it unchanged. Each CRLF
-sequence counts once in the CRLF total. LF and CR count standalone endings.
+The command reads the file or standard input as bytes and leaves files
+unchanged. Each CRLF sequence counts once in the CRLF total. LF and CR count
+standalone endings.
 
 ## Contributing
 

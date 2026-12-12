@@ -18,6 +18,13 @@ def text_input(filename, *, newline=None, encoding="utf-8"):
     return Path(filename).open(encoding=encoding, newline=newline)
 
 
+def binary_input(filename):
+    """Open a file as bytes or borrow binary standard input."""
+    if filename == "-":
+        return nullcontext(sys.stdin.buffer)
+    return Path(filename).open("rb")
+
+
 def format_json(args):
     with text_input(args.file) as stream:
         document = json.load(stream)
@@ -98,7 +105,8 @@ def count_text(args):
 
 
 def count_line_endings(args):
-    content = Path(args.file).read_bytes()
+    with binary_input(args.file) as stream:
+        content = stream.read()
     crlf_count = content.count(b"\r\n")
     lf_count = content.count(b"\n") - crlf_count
     cr_count = content.count(b"\r") - crlf_count
@@ -233,9 +241,13 @@ def build_parser():
     endings_command = commands.add_parser(
         "line-endings",
         help="count LF, CRLF, and CR line endings",
-        description="Count LF, CRLF, and CR line endings in a file.",
+        description="Count LF, CRLF, and CR line endings in a file or standard input.",
     )
-    endings_command.add_argument("file", metavar="FILE", help="path to the file to read as bytes")
+    endings_command.add_argument(
+        "file",
+        metavar="FILE",
+        help="path to the file to read as bytes or - to read from standard input",
+    )
     endings_command.set_defaults(run=count_line_endings)
     
     json_pointer_command = commands.add_parser(
