@@ -461,6 +461,26 @@ class CliTests(unittest.TestCase):
                     self.assertNotEqual(result.returncode, 0)
 
 
+    def test_json_get_reports_pointer_errors_without_traceback(self):
+        cases = (
+            ("missing key", "/missing", "Key 'missing' not found"),
+            ("invalid array index", "/users/abc", "Invalid array index 'abc'"),
+            ("invalid escape", "/a~2b", "Invalid escape sequence"),
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "document.json"
+            path.write_text(json.dumps({"users": ["Rahul", "Amit"]}), encoding="utf-8")
+
+            for description, pointer, message in cases:
+                with self.subTest(case=description):
+                    result = cli("json-get", path, pointer)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("json-get:", result.stderr)
+                    self.assertIn(message, result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+
     def test_jsonl_to_json_valid_input(self):
         source = '{"id": 1, "name": "Alice"}\n{"id": 2, "name": "Bob"}\n'
         result = cli("jsonl-to-json", "-", input_text=source)
