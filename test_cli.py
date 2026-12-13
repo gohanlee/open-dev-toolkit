@@ -275,6 +275,24 @@ class CliTests(unittest.TestCase):
                 self.assertIn("nonblank names", result.stderr)
 
 
+    def test_csv_header_only_outputs_empty_array(self):
+        result = cli("csv-to-json", "-", input_text="id,name\n")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(json.loads(result.stdout), [])
+
+    def test_csv_blank_separator_line_is_not_a_record(self):
+        source = "id,name\n1,Ava\n\n2,Bo\n"
+        result = cli("csv-to-json", "-", input_text=source)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(
+            json.loads(result.stdout),
+            [{"id": "1", "name": "Ava"}, {"id": "2", "name": "Bo"}],
+        )
+
     def test_sha256_matches_known_digest(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "sample bytes.txt"
