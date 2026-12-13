@@ -501,3 +501,27 @@ class CliTests(unittest.TestCase):
             json.loads(result.stdout),
             [{"name": "José"}, {"name": "Zoë"}],
         )
+
+    def test_jsonl_to_json_reads_utf8_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "records.jsonl"
+            path.write_text('{"name": "José"}\n{"name": "Zoë"}\n', encoding="utf-8")
+            result = cli("jsonl-to-json", path)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertIn("José", result.stdout)
+        self.assertEqual(
+            json.loads(result.stdout),
+            [{"name": "José"}, {"name": "Zoë"}],
+        )
+
+    def test_jsonl_to_json_blank_only_file_outputs_empty_array(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "blank.jsonl"
+            path.write_text("\n  \n\t\n\n", encoding="utf-8")
+            result = cli("jsonl-to-json", path)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(json.loads(result.stdout), [])
