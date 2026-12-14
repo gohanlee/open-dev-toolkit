@@ -404,6 +404,22 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "Lines: 0\nWords: 0\nCharacters: 0\n")
 
+    def test_text_stats_json_output(self):
+        result = cli("text-stats", "-", "--json", input_text="café\nchat noir")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload, {"lines": 2, "words": 3, "characters": 14})
+        self.assertTrue(all(isinstance(v, int) for v in payload.values()))
+
+    def test_text_stats_json_empty_input(self):
+        result = cli("text-stats", "-", "--json", input_text="")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            json.loads(result.stdout),
+            {"lines": 0, "words": 0, "characters": 0},
+        )
+
     def test_line_endings_counts_mixed_endings_without_changing_file(self):
         source = b"a\r\nb\nc\rd\r\n"
         with tempfile.TemporaryDirectory() as directory:
