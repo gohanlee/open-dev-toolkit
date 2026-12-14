@@ -529,6 +529,22 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result.stdout, "")
         self.assertIn("line 4", result.stderr)
     
+    def test_jsonl_to_json_rejects_nonfinite_numbers(self):
+        source = '{"id": 1}\n\n{"value": NaN}\n'
+        result = cli("jsonl-to-json", "-", input_text=source)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("line 3", result.stderr)
+
+    def test_jsonl_to_json_rejects_infinity_inside_containers(self):
+        source = '{"id": 1}\n\n[Infinity]\n'
+        result = cli("jsonl-to-json", "-", input_text=source)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("line 3", result.stderr)
+
     def test_jsonl_to_json_utf8_input(self):
         source = '{"name": "José"}\n{"name": "Zoë"}\n'
         result = cli("jsonl-to-json", "-", input_text=source)
