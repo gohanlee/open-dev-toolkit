@@ -476,6 +476,17 @@ class CliTests(unittest.TestCase):
         )
 
 
+    def test_json_get_rejects_nonfinite_output(self):
+        for value in ("NaN", "Infinity", "-Infinity", "1e400"):
+            for pointer in ("", "/items"):
+                with self.subTest(value=value, pointer=pointer):
+                    source = '{"items": [' + value + ']}'
+                    result = cli("json-get", "-", pointer, input_text=source)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("json-get:", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+
     def test_json_get_rejects_invalid_pointers(self):
         document = {
             "users": ["Rahul", "Amit"],

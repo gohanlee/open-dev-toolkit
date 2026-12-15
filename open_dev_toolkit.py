@@ -142,7 +142,7 @@ def extract_json_pointer(args):
         document = json.load(stream)
     pointer = args.pointer
     if pointer == "":
-        print(json.dumps(document, indent=2))
+        print(json.dumps(document, indent=2, allow_nan=False))
         return
     if not pointer.startswith("/"):
         raise ValueError("JSON Pointer must start with '/'")
@@ -164,7 +164,7 @@ def extract_json_pointer(args):
             document = document[part]
         else:
             raise ValueError(f"Cannot traverse into non-container type at '{part}'")
-    print(json.dumps(document, indent=2))
+    print(json.dumps(document, indent=2, allow_nan=False))
 def _reject_nonfinite(value):
     raise ValueError(f"non-finite number {value!r} is not valid JSON")
 
