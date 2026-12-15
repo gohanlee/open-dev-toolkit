@@ -320,6 +320,18 @@ class CliTests(unittest.TestCase):
                     self.assertEqual(result.stderr, "")
                     self.assertEqual(result.stdout.strip(), expected)
 
+    def test_sha256_stdin_hashes_raw_bytes(self):
+        data = b"\x00\x80binary\xff payload"
+        result = subprocess.run(
+            [sys.executable, "-m", "open_dev_toolkit", "sha256", "-"],
+            cwd=ROOT, input=data, capture_output=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertEqual(
+            result.stdout.decode().strip(),
+            hashlib.sha256(data).hexdigest(),
+        )
+
     def test_missing_file_reports_error(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "missing.txt"

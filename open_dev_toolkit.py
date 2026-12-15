@@ -83,8 +83,15 @@ def convert_csv(args):
     print(json.dumps(records, indent=2))
 
 
+def _binary_input(filename):
+    """Binary stream for a file path, or stdin for `-` (never closed)."""
+    if filename == "-":
+        return nullcontext(sys.stdin.buffer)
+    return Path(filename).open("rb")
+
+
 def hash_file(args):
-    with Path(args.file).open("rb") as stream:
+    with _binary_input(args.file) as stream:
         digest = hashlib.file_digest(stream, "sha256")
     print(digest.hexdigest())
 
@@ -215,7 +222,7 @@ def build_parser():
         help="print the SHA-256 digest of a file",
         description="Print the hexadecimal SHA-256 digest of a file.",
     )
-    hash_command.add_argument("file", metavar="FILE", help="path to the file to read as bytes")
+    hash_command.add_argument("file", metavar="FILE", help="path to the file to read as bytes, or - to read stdin as bytes")
     hash_command.set_defaults(run=hash_file)
 
     stats_command = commands.add_parser(
