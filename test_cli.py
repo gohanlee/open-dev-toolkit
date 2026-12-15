@@ -76,6 +76,20 @@ class CliTests(unittest.TestCase):
                 self.assertIn(description, output)
                 self.assertIn(f"FILE {file_help}", output)
 
+    def test_json_format_round_trips_nested_unicode_file(self):
+        data = {"items": [{"name": "caf\u00e9 \u6771\u4eac", "flags": [True, False, None]}]}
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "input.json"
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            result = cli("json-format", source)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        formatted = json.loads(result.stdout)
+        self.assertEqual(formatted, data)
+        flags = formatted["items"][0]["flags"]
+        self.assertIs(flags[0], True)
+        self.assertIs(flags[1], False)
+
     def test_json_format_respects_indent(self):
         result = cli("json-format", "-", "--indent", "4", input_text='{"ok":true}')
         self.assertEqual(result.returncode, 0, result.stderr)
