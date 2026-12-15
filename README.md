@@ -62,6 +62,8 @@ Commands print to standard output. Redirect output to a separate file when you w
 
 ## JSON Pointer example
 
+If the selected value contains a non-finite number, the command exits with code 1 and leaves standard output empty so downstream tools never receive invalid JSON.
+
 Save this sample as `config.json`:
 
 ```json
