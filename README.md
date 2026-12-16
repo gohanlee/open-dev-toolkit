@@ -153,6 +153,49 @@ Cell values stay strings, so `007` keeps its leading zeros and the empty cell
 becomes `""`. The quoted comma stays inside the `note` value. Pass
 `--delimiter ';'` for semicolon-separated input.
 
+## Tab-separated (TSV) example
+
+A TSV file is CSV with a tab delimiter. Save this sample as `team.tsv` (the
+columns are separated by real tabs):
+
+```text
+name	role	city
+Ava	admin	Recife
+Bo	viewer	São Paulo
+```
+
+In Bash or Zsh, `$'\t'` is a literal tab:
+
+```sh
+python -m open_dev_toolkit csv-to-json team.tsv --delimiter $'\t'
+```
+
+In PowerShell, use a double-quoted backtick-t escape instead:
+
+```powershell
+py -3 -m open_dev_toolkit csv-to-json team.tsv --delimiter "`t"
+```
+
+Both commands produce:
+
+```json
+[
+  {
+    "name": "Ava",
+    "role": "admin",
+    "city": "Recife"
+  },
+  {
+    "name": "Bo",
+    "role": "viewer",
+    "city": "S\u00e3o Paulo"
+  }
+]
+```
+
+The delimiter must be exactly one character other than a newline or a quote,
+so a tab is accepted and `--delimiter '||'` is rejected with exit code 2.
+
 To export selected columns, repeat `--column` in the order you want. For the sample above, this writes `note` first and `id` second. Use exact header names. Unknown or repeated names produce an error.
 
 ```sh
