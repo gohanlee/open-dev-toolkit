@@ -159,6 +159,45 @@ To export selected columns, repeat `--column` in the order you want. For the sam
 python -m open_dev_toolkit csv-to-json records.csv --column note --column id
 ```
 
+## Standard input examples
+
+Every command that takes a filename also accepts `-`, which reads from standard input instead. This lets you pipe one command into another without a temporary file. The examples below are run in Bash; the PowerShell equivalents follow.
+
+Pretty-print JSON straight from another command, here with a two-space indent:
+
+```sh
+printf '{"b":2,"a":[1,2]}' | python -m open_dev_toolkit json-format - --indent 2
+```
+
+```text
+{
+  "b": 2,
+  "a": [
+    1,
+    2
+  ]
+}
+```
+
+Count lines, words and characters of text produced on the fly:
+
+```sh
+printf 'one two\nthree\n' | python -m open_dev_toolkit text-stats -
+```
+
+```text
+Lines: 2
+Words: 3
+Characters: 14
+```
+
+In PowerShell, `Write-Output` is the equivalent producer; note that `echo` is an alias for it, and that PowerShell strings use a backtick for the newline:
+
+```powershell
+'{"b":2,"a":[1,2]}' | py -3 -m open_dev_toolkit json-format - --indent 2
+"one two`nthree`n" | py -3 -m open_dev_toolkit text-stats -
+```
+
 ## Line endings example
 
 Create a sample file with mixed line endings and inspect it.
