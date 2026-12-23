@@ -234,12 +234,14 @@ Words: 3
 Characters: 14
 ```
 
-In PowerShell, `Write-Output` is the equivalent producer; note that `echo` is an alias for it, and that PowerShell strings use a backtick for the newline:
+In PowerShell, `Write-Output` is the equivalent producer (`echo` is an alias for it), and one string per line is the reliable input:
 
 ```powershell
 '{"b":2,"a":[1,2]}' | py -3 -m open_dev_toolkit json-format - --indent 2
-"one two`nthree`n" | py -3 -m open_dev_toolkit text-stats -
+'one two', 'three' | py -3 -m open_dev_toolkit text-stats -
 ```
+
+In PowerShell (measured on PowerShell 7.7.1): the json example prints the same indented object as Bash, and the text-stats one prints `Lines: 2`, `Words: 3`, `Characters: 14`. A single string with backtick newlines (`"one two`nthree`n"`) is counted as `Lines: 3`, `Characters: 15`, because PowerShell's native pipeline appends a newline to each string it sends -- and text-stats counts that newline as a character. Passing one string per line avoids it.
 
 ## Line endings example
 
