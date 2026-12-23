@@ -97,10 +97,21 @@ def _binary_input(filename):
     return Path(filename).open("rb")
 
 
+def expected_digest(value):
+    if len(value) != 64 or any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise argparse.ArgumentTypeError(
+            "--expect must be exactly 64 hexadecimal characters")
+    return value.lower()
+
+
 def hash_file(args):
     with _binary_input(args.file) as stream:
         digest = hashlib.file_digest(stream, "sha256")
-    print(digest.hexdigest())
+    actual = digest.hexdigest()
+    print(actual)
+    if args.expect is not None and actual != args.expect:
+        print(f"sha256 mismatch: expected {args.expect}, got {actual}", file=sys.stderr)
+        sys.exit(1)
 
 
 def count_text(args):
@@ -235,6 +246,11 @@ def build_parser():
         description="Print the hexadecimal SHA-256 digest of a file.",
     )
     hash_command.add_argument("file", metavar="FILE", help="path to the file to read as bytes, or - to read stdin as bytes")
+    hash_command.add_argument(
+        "--expect", metavar="HEX", type=expected_digest,
+        help="expected SHA-256 digest (64 hexadecimal characters); "
+             "exit 1 with a message on stderr if the file digest differs",
+    )
     hash_command.set_defaults(run=hash_file)
 
     stats_command = commands.add_parser(
