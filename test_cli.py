@@ -357,6 +357,51 @@ class CliTests(unittest.TestCase):
             hashlib.sha256(data).hexdigest(),
         )
 
+    def test_sha256_expect_with_stdin(self):
+        data = b"streamed bytes"
+        expected = hashlib.sha256(data).hexdigest()
+        result = subprocess.run(
+            [sys.executable, "-m", "open_dev_toolkit", "sha256", "-", "--expect", expected],
+            cwd=ROOT, input=data, capture_output=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertEqual(result.stdout.decode().strip(), expected)
+        mismatch = subprocess.run(
+            [sys.executable, "-m", "open_dev_toolkit", "sha256", "-", "--expect", "0" * 64],
+            cwd=ROOT, input=data, capture_output=True, check=False,
+        )
+        self.assertEqual(mismatch.returncode, 1)
+        self.assertIn("mismatch", mismatch.stderr.decode().lower())
+
+    def test_sha256_expect_match_and_case_insensitive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "sample.txt"
+            path.write_bytes(b"abc")
+            expected = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+            for digest in (expected, expected.upper()):
+                with self.subTest(digest=digest[:8]):
+                    result = cli("sha256", path, "--expect", digest)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout.strip(), expected)
+
+    def test_sha256_expect_mismatch_exits_1(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "sample.txt"
+            path.write_bytes(b"abc")
+            result = cli("sha256", path, "--expect", "0" * 64)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("mismatch", result.stderr.lower())
+
+    def test_sha256_expect_rejects_malformed_digest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "sample.txt"
+            path.write_bytes(b"abc")
+            for bad in ("xyz", "a" * 63, "g" * 64):
+                with self.subTest(bad=bad[:8]):
+                    result = cli("sha256", path, "--expect", bad)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("64 hexadecimal", result.stderr)
+
     def test_missing_file_reports_error(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "missing.txt"
