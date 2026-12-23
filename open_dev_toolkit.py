@@ -117,9 +117,17 @@ def hash_file(args):
 def count_text(args):
     with text_input(args.file) as stream:
         content = stream.read()
-    print(f"Lines: {len(content.splitlines())}")
-    print(f"Words: {len(content.split())}")
-    print(f"Characters: {len(content)}")
+    counts = {
+        "lines": len(content.splitlines()),
+        "words": len(content.split()),
+        "characters": len(content),
+    }
+    if args.json:
+        print(json.dumps(counts))
+    else:
+        print(f"Lines: {counts['lines']}")
+        print(f"Words: {counts['words']}")
+        print(f"Characters: {counts['characters']}")
 
 
 def count_line_endings(args):
@@ -262,6 +270,10 @@ def build_parser():
         "file",
         metavar="FILE",
         help="UTF-8 text file or - to read from standard input",
+    )
+    stats_command.add_argument(
+        "--json", action="store_true",
+        help="print lines, words, and characters as a JSON object",
     )
     stats_command.set_defaults(run=count_text)
 
