@@ -222,6 +222,31 @@ The command reads the file or standard input as bytes and leaves files
 unchanged. Each CRLF sequence counts once in the CRLF total. LF and CR count
 standalone endings.
 
+## Verifying a download checksum
+
+Release pages usually publish a SHA-256 digest next to each file. Compare it with the digest of what you actually downloaded, before you run anything from it.
+
+Save the sample as `abc.txt` (it contains exactly the three characters `abc`) and hash it:
+
+```sh
+printf abc > abc.txt
+python -m open_dev_toolkit sha256 abc.txt
+```
+
+```text
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+```
+
+Now compare that line, character by character, with the digest on the trusted release page. A match means the bytes are the ones the publisher hashed; any difference (a truncated download, a different build, a typo) shows up as a different string -- a truncated file changes the digest, not its length, which is always 64 hex characters. The digest is hexadecimal and case-insensitive, so `BA7816...` and `ba7816...` are the same value.
+
+A quick way to see the comparison side by side is to paste both on one line:
+
+```sh
+printf 'published: %s\nlocal:     %s\n' '<digest-from-the-release-page>' "$(python -m open_dev_toolkit sha256 abc.txt)"
+```
+
+Pipe the file instead of naming it when it comes from a download stream, using a variable so the command stays copyable: `url=https://example.com/release.zip && curl -fsSL "$url" | python -m open_dev_toolkit sha256 -` prints the digest of exactly the bytes received. The angle-bracket form `<url>` is not a placeholder the shell understands: it is parsed as input redirection and the pipeline fails.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to pick a starter issue, run the tests, and open a pull request from your fork.
