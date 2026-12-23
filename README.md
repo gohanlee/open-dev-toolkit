@@ -48,7 +48,7 @@ py -3 -m unittest -v
 | --- | --- | --- |
 | `json-format` | Pretty-print JSON with a configurable indent of 0–8 spaces or `--compact` single-line output | `python -m open_dev_toolkit json-format config.json --indent 4` |
 | `csv-to-json` | Convert a CSV header and rows into an array of JSON objects | `python -m open_dev_toolkit csv-to-json records.csv` |
-| `sha256` | Print the hexadecimal SHA-256 digest of a file (or of stdin bytes with `-`) | `python -m open_dev_toolkit sha256 - < release.zip` |
+| `sha256` | Print the hexadecimal SHA-256 digest of a file (or of stdin bytes with `-`), optionally verifying it with `--expect` (exit 1 on mismatch) | `python -m open_dev_toolkit sha256 release.zip --expect ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad` |
 | `text-stats` | Count logical lines, whitespace-separated words, and Unicode characters | `python -m open_dev_toolkit text-stats notes.txt` |
 | `line-endings` | Count LF, CRLF, and CR line endings in a file or standard input | `python -m open_dev_toolkit line-endings notes.txt` |
 | `jsonl-to-json` | Combine JSON Lines records into one array | `python -m open_dev_toolkit jsonl-to-json orders.jsonl` |
@@ -152,6 +152,49 @@ records. Each data row must have the same number of fields as the header.
 Cell values stay strings, so `007` keeps its leading zeros and the empty cell
 becomes `""`. The quoted comma stays inside the `note` value. Pass
 `--delimiter ';'` for semicolon-separated input.
+
+## Tab-separated (TSV) example
+
+A TSV file is CSV with a tab delimiter. Save this sample as `team.tsv` (the
+columns are separated by real tabs):
+
+```text
+name	role	city
+Ava	admin	Recife
+Bo	viewer	São Paulo
+```
+
+In Bash or Zsh, `$'\t'` is a literal tab:
+
+```sh
+python -m open_dev_toolkit csv-to-json team.tsv --delimiter $'\t'
+```
+
+In PowerShell, use a double-quoted backtick-t escape instead:
+
+```powershell
+py -3 -m open_dev_toolkit csv-to-json team.tsv --delimiter "`t"
+```
+
+Both commands produce:
+
+```json
+[
+  {
+    "name": "Ava",
+    "role": "admin",
+    "city": "Recife"
+  },
+  {
+    "name": "Bo",
+    "role": "viewer",
+    "city": "S\u00e3o Paulo"
+  }
+]
+```
+
+The delimiter must be exactly one character other than a newline or a quote,
+so a tab is accepted and `--delimiter '||'` is rejected with exit code 2.
 
 To export selected columns, repeat `--column` in the order you want. For the sample above, this writes `note` first and `id` second. Use exact header names. Unknown or repeated names produce an error.
 
