@@ -60,6 +60,35 @@ Pass `--sort-keys` to `json-format` to sort object keys, including nested keys, 
 
 Commands print to standard output. Redirect output to a separate file when you want to keep the result. Exit codes are 0 for success, 1 for input or processing errors, and 2 for invalid command arguments. For malformed CSV quoting, `csv-to-json` reports the last physical line read on standard error.
 
+## Locate a JSON syntax error
+
+Save this example as `broken.json`. It is missing a comma.
+
+```text
+{
+  "name": "Ada"
+  "active": true
+}
+```
+
+Run the formatter from the repository root.
+
+```sh
+python -m open_dev_toolkit json-format broken.json
+```
+
+The command exits with code 1 and prints this error to standard error.
+
+```text
+json-format: Expecting ',' delimiter: line 3 column 3 (char 20)
+```
+
+Lines and columns start at 1. On line 3, count the two spaces to reach the
+opening quote of `"active"` at column 3. That's where the parser noticed the
+problem. The fix belongs on the previous line. Add a comma after `"Ada"` so
+line 2 reads `  "name": "Ada",`. Run the same command again to see the
+formatted object.
+
 ## JSON Pointer example
 
 If the selected value contains a non-finite number, the command exits with code 1 and leaves standard output empty so downstream tools never receive invalid JSON.
